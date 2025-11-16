@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Properties - Prime Properties Lagos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c49b63;
+            --secondary: #1a1a1a;
+            --accent: #d4af37;
+            --light: #f5f5f5;
+            --white: #ffffff;
+            --dark: #2c2c2c;
+            --gray: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background: var(--light);
+        }
+
+        /* Header (same as homepage) */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        .contact-btn {
+            background: var(--accent);
+            color: var(--secondary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+
+        .burger div {
+            width: 25px;
+            height: 3px;
+            background: var(--white);
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-top: 80px;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--secondary), #3a3a3a);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 1400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-header h3 {
+            color: var(--secondary);
+        }
+
+        .results-count {
+            color: var(--gray);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--secondary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* Properties Grid */
+        .properties-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .property-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .property-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .property-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--white);
+            position: relative;
+        }
+
+        .property-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--accent);
+            color: var(--secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .property-status.sold {
+            background: var(--gray);
+            color: var(--white);
+        }
+
+        .property-status.reserved {
+            background: #ff6b6b;
+            color: var(--white);
+        }
+
+        .property-type {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0,0,0,0.7);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .property-info {
+            padding: 1.5rem;
+        }
+
+        .property-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .property-title {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .property-location {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .property-features {
+            display: flex;
+            gap: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .property-features span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: var(--accent);
+            color: var(--secondary);
+        }
+
+        .action-btn.primary {
+            background: var(--accent);
+            color: var(--secondary);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        /* WhatsApp Float */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.5);
+            z-index: 999;
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+
+        .no-results i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav ul {
+                position: fixed;
+                right: -100%;
+                top: 80px;
+                flex-direction: column;
+                background: var(--secondary);
+                width: 100%;
+                padding: 2rem;
+                transition: right 0.3s;
+            }
+
+            nav ul.active {
+                right: 0;
+            }
+
+            .burger {
+                display: flex;
+            }
+
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-building"></i>
+                <span>Prime Properties</span>
+            </a>
+            <nav>
+                <ul id="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="properties.html">Properties</a></li>
+                    <li><a href="index.html#about">About</a></li>
+                    <li><a href="contact.html" class="contact-btn">Contact Us</a></li>
+                </ul>
+            </nav>
+            <div class="burger" id="burger">
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Browse Our Properties</h1>
+        <p>Find your perfect home from our collection of premium properties</p>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-header">
+            <h3><i class="fas fa-filter"></i> Filter Properties</h3>
+            <span class="results-count"><span id="resultCount">12</span> properties found</span>
+        </div>
+        <div class="filters">
+            <div class="filter-group">
+                <label>Property Type</label>
+                <select id="propertyType">
+                    <option value="">All Types</option>
+                    <option value="detached">Detached House</option>
+                    <option value="terrace">Terrace Duplex</option>
+                    <option value="apartment">Apartment</option>
+                    <option value="land">Land</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Location</label>
+                <select id="location">
+                    <option value="">All Locations</option>
+                    <option value="lekki">Lekki</option>
+                    <option value="ajah">Ajah</option>
+                    <option value="ikoyi">Ikoyi</option>
+                    <option value="vi">Victoria Island</option>
+                    <option value="ikeja">Ikeja</option>
+                    <option value="ibeju">Ibeju-Lekki</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Bedrooms</label>
+                <select id="bedrooms">
+                    <option value="">Any</option>
+                    <option value="1">1 Bedroom</option>
+                    <option value="2">2 Bedrooms</option>
+                    <option value="3">3 Bedrooms</option>
+                    <option value="4">4 Bedrooms</option>
+                    <option value="5">5+ Bedrooms</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Price Range</label>
+                <select id="priceRange">
+                    <option value="">Any Price</option>
+                    <option value="0-20">Under ₦20M</option>
+                    <option value="20-40">₦20M - ₦40M</option>
+                    <option value="40-60">₦40M - ₦60M</option>
+                    <option value="60-100">₦60M - ₦100M</option>
+                    <option value="100+">₦100M+</option>
+                </select>
+            </div>
+        </div>
+        <div class="filter-buttons">
+            <button class="btn btn-primary" onclick="applyFilters()">
+                <i class="fas fa-search"></i> Apply Filters
+            </button>
+            <button class="btn btn-secondary" onclick="resetFilters()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Properties Grid -->
+    <div class="properties-container">
+        <div class="properties-grid" id="propertiesGrid">
+            <!-- Property cards will be generated here -->
+        </div>
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-home"></i>
+            <h3>No Properties Found</h3>
+            <p>Try adjusting your filters to see more results</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Prime Properties Lagos. All rights reserved.</p>
+    </footer>
+
+    <!-- WhatsApp Float -->
+    <a href="https://wa.me/234XXXXXXXXXX?text=Hi, I'm interested in your properties" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // Sample property data
+        const properties = [
+            {
+                id: 1,
+                type: 'detached',
+                title: 'Luxury 5 Bedroom Detached Duplex',
+                price: 85000000,
+                location: 'lekki',
+                locationName: 'Lekki Phase 1',
+                bedrooms: 5,
+                bathrooms: 6,
+                parking: 3,
+                status: 'available',
+                icon: '🏰'
+            },
+            {
+                id: 2,
+                type: 'detached',
+                title: '4 Bedroom Detached House',
+                price: 45000000,
+                location: 'lekki',
+                locationName: 'Lekki Phase 1',
+                bedrooms: 4,
+                bathrooms: 5,
+                parking: 2,
+                status: 'available',
+                icon: '🏠'
+            },
+            {
+                id: 3,
+                type: 'terrace',
+                title: 'Modern 3 Bedroom Terrace',
+                price: 28000000,
+                location: 'ajah',
+                locationName: 'Ajah, Lekki',
+                bedrooms: 3,
+                bathrooms: 4,
+                parking: 2,
+                status: 'available',
+                icon: '🏡'
+            },
+            {
+                id: 4,
+                type: 'apartment',
+                title: '2 Bedroom Luxury Apartment',
+                price: 18500000,
+                location: 'lekki',
+                locationName: 'Ikate, Lekki',
+                bedrooms: 2,
+                bathrooms: 3,
+                parking: 1,
+                status: 'available',
+                icon: '🏢'
+            },
+            {
+                id: 5,
+                type: 'detached',
+                title: '6 Bedroom Mansion',
+                price: 120000000,
+                location: 'ikoyi',
+                locationName: 'Ikoyi, Lagos',
+                bedrooms: 6,
+                bathrooms: 7,
+                parking: 4,
+                status: 'available',
+                icon: '🏰'
+            },
+            {
+                id: 6,
+                type: 'terrace',
+                title: '4 Bedroom Terrace Duplex',
+                price: 35000000,
+                location: 'ajah',
+                locationName: 'Ajah, Lagos',
+                bedrooms: 4,
+                bathrooms: 5,
+                parking: 2,
+                status: 'sold',
+                icon: '🏘️'
+            },
+            {
+                id: 7,
+                type: 'apartment',
+                title: '3 Bedroom Penthouse',
+                price: 42000000,
+                location: 'vi',
+                locationName: 'Victoria Island',
+                bedrooms: 3,
+                bathrooms: 4,
+                parking: 2,
+                status: 'available',
+                icon: '🏙️'
+            },
+            {
+                id: 8,
+                type: 'detached',
+                title: '5 Bedroom Smart Home',
+                price: 95000000,
+                location: 'lekki',
+                locationName: 'Lekki Phase 2',
+                bedrooms: 5,
+                bathrooms: 6,
+                parking: 3,
+                status: 'reserved',
+                icon: '🏠'
+            },
+            {
+                id: 9,
+                type: 'land',
+                title: '1000sqm Prime Land',
+                price: 25000000,
+                location: 'ibeju',
+                locationName: 'Ibeju-Lekki',
+                bedrooms: 0,
+                bathrooms: 0,
+                parking: 0,
+                status: 'available',
+                icon: '🏞️'
+            },
+            {
+                id: 10,
+                type: 'terrace',
+                title: '3 Bedroom Terrace',
+                price: 32000000,
+                location: 'ikeja',
+                locationName: 'Ikeja GRA',
+                bedrooms: 3,
+                bathrooms: 4,
+                parking: 2,
+                status: 'available',
+                icon: '🏡'
+            },
+            {
+                id: 11,
+                type: 'apartment',
+                title: '1 Bedroom Studio Apartment',
+                price: 12000000,
+                location: 'lekki',
+                locationName: 'Lekki Phase 1',
+                bedrooms: 1,
+                bathrooms: 2,
+                parking: 1,
+                status: 'available',
+                icon: '🏢'
+            },
+            {
+                id: 12,
+                type: 'detached',
+                title: '4 Bedroom Bungalow',
+                price: 38000000,
+                location: 'ajah',
+                locationName: 'Sangotedo, Ajah',
+                bedrooms: 4,
+                bathrooms: 4,
+                parking: 2,
+                status: 'available',
+                icon: '🏠'
+            }
+        ];
+
+        let filteredProperties = [...properties];
+
+        function formatPrice(price) {
+            return '₦' + (price / 1000000).toFixed(1) + 'M';
+        }
+
+        function renderProperties(props) {
+            const grid = document.getElementById('propertiesGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (props.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+                document.getElementById('resultCount').textContent = 0;
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noResults.style.display = 'none';
+            document.getElementById('resultCount').textContent = props.length;
+
+            grid.innerHTML = props.map(prop => `
+                <div class="property-card">
+                    <div class="property-image">
+                        <span class="property-type">${prop.type.charAt(0).toUpperCase() + prop.type.slice(1)}</span>
+                        <span class="property-status ${prop.status}">${prop.status.charAt(0).toUpperCase() + prop.status.slice(1)}</span>
+                        ${prop.icon}
+                    </div>
+                    <div class="property-info">
+                        <div class="property-price">${formatPrice(prop.price)}</div>
+                        <h3 class="property-title">${prop.title}</h3>
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${prop.locationName}
+                        </div>
+                        ${prop.type !== 'land' ? `
+                        <div class="property-features">
+                            <span><i class="fas fa-bed"></i> ${prop.bedrooms} Beds</span>
+                            <span><i class="fas fa-bath"></i> ${prop.bathrooms} Baths</span>
+                            <span><i class="fas fa-car"></i> ${prop.parking} Parking</span>
+                        </div>
+                        ` : '<div class="property-features"><span><i class="fas fa-ruler-combined"></i> 1000sqm</span></div>'}
+                        <div class="property-actions">
+                            <button class="action-btn" onclick="viewDetails(${prop.id})">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="action-btn primary" onclick="inquire(${prop.id})">
+                                <i class="fas fa-envelope"></i> Inquire
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyFilters() {
+            const type = document.getElementById('propertyType').value;
+            const location = document.getElementById('location').value;
+            const bedrooms = document.getElementById('bedrooms').value;
+            const priceRange = document.getElementById('priceRange').value;
+
+            filteredProperties = properties.filter(prop => {
+                if (type && prop.type !== type) return false;
+                if (location && prop.location !== location) return false;
+                if (bedrooms && prop.bedrooms != bedrooms) return false;
+                
+                if (priceRange) {
+                    const price = prop.price / 1000000;
+                    if (priceRange === '0-20' && price >= 20) return false;
+                    if (priceRange === '20-40' && (price < 20 || price >= 40)) return false;
+                    if (priceRange === '40-60' && (price < 40 || price >= 60)) return false;
+                    if (priceRange === '60-100' && (price < 60 || price >= 100)) return false;
+                    if (priceRange === '100+' && price < 100) return false;
+                }
+                
+                return true;
+            });
+
+            renderProperties(filteredProperties);
+        }
+
+        function resetFilters() {
+            document.getElementById('propertyType').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('bedrooms').value = '';
+            document.getElementById('priceRange').value = '';
+            filteredProperties = [...properties];
+            renderProperties(filteredProperties);
+        }
+
+        function viewDetails(id) {
+            alert('Property details page - Coming soon!\n\nIn production, this would show:\n• Full photo gallery\n• Detailed description\n• Virtual tour\n• Floor plans\n• Nearby amenities');
+        }
+
+        function inquire(id) {
+            const prop = properties.find(p => p.id === id);
+            const message = `Hi, I'm interested in the ${prop.title} in ${prop.locationName} priced at ${formatPrice(prop.price)}`;
+            window.open(`https://wa.me/234XXXXXXXXXX?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // Mobile menu
+        document.getElementById('burger').addEventListener('click', () => {
+            document.getElementById('nav-links').classList.toggle('active');
+        });
+
+        // Initialize
+        renderProperties(filteredProperties);
+    </script>
+</body>
+</html>
